@@ -198,3 +198,17 @@ Add `?embed=1` to hide the top bar and the "All modules" link, e.g. in an iframe
 ```
 
 `?module=de-with-rcm&embed=1` (query string instead of hash) works too.
+
+## Standalone links (only module 5 or 6, no way back to the menu)
+
+Two extra pages are built next to `index.html`:
+
+```
+https://<host>/<repo>/de-with-rcm.html
+https://<host>/<repo>/de-without-rcm.html
+```
+
+Each page loads only its own module – no module menu, no "All modules" link, the logo does nothing and
+changing the URL hash cannot open another module. Add `?embed=1` to also hide the top bar
+(e.g. `de-with-rcm.html?embed=1` inside an iframe). The full app with all modules (`index.html`) is unchanged.
+Files: `de-with-rcm.html`, `de-without-rcm.html`, `src/standalone.jsx`, inputs in `vite.config.js`.

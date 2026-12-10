@@ -15,12 +15,13 @@ export default function Navbar({ activeModule, onHome }) {
     >
       <button
         onClick={onHome}
+        disabled={!onHome}
         style={{
           display: "flex",
           alignItems: "center",
           background: "none",
           border: "none",
-          cursor: "pointer",
+          cursor: onHome ? "pointer" : "default",
           padding: 0,
         }}
       >
