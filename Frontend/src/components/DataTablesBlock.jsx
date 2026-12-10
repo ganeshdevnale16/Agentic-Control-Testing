@@ -37,6 +37,15 @@ const BADGE_COLORS = {
   "yes - but criterion too weak": { bg: "#ffedd5", fg: "#9a3412" },
   "not designed": { bg: "#fee2e2", fg: "#991b1b" },
   "manual test": { bg: "#E3F1CC", fg: "#26890D" },
+  covered: { bg: "#dcfce7", fg: "#166534" },
+  "no key control": { bg: "#ffedd5", fg: "#9a3412" },
+  "not covered": { bg: "#f1f5f9", fg: "#64748b" },
+  "effectively designed": { bg: "#dcfce7", fg: "#166534" },
+  "effective with observations": { bg: "#fef9c3", fg: "#854d0e" },
+  "not effectively designed": { bg: "#fee2e2", fg: "#991b1b" },
+  "not concluded": { bg: "#ffedd5", fg: "#9a3412" },
+  selected: { bg: "#E3F1CC", fg: "#26890D" },
+  key: { bg: "#E3F1CC", fg: "#26890D" },
 };
 
 export { Badge };

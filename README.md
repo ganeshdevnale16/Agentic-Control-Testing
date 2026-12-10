@@ -155,3 +155,46 @@ source page / sheet with highlights and A{n}-{k} tags, coloured by result) · RC
 | `engine/testEngine.js` | Test of design, annotations, walkthrough trace, observations, review notes |
 | `annotate.js` | Draws the annotated evidence (PDF pages via pdf.js, Excel ranges) |
 | `exportNfs.js` | RCM download and the WP-…-TOD workpaper |
+
+---
+
+# Modules 5 & 6 – Design effectiveness (DE-With RCM / DE-Without RCM)
+
+Both live in `src/modules/de-common/` and share one engine and chat flow (`DeChatbot.jsx`, switched by `mode`).
+
+| Step | DE-With RCM | DE-Without RCM |
+|---|---|---|
+| 1 | Upload the RCM (Excel/CSV, any layout) | Upload the SOP and the walkthrough |
+| 2 | RCM analysis: controls by sub-process, RCM quality checks, assertion coverage, design read per control, **dropdown to view any control** | RCM generated from the SOP + walkthrough (processing shown step by step; each control traced to its SOP clause). Demo: the shared Procure-to-Pay RCM is the RCM produced |
+| 3 | Select controls with check boxes (search, sub-process filter, "Select key controls", *Details* per row) | same |
+| 4 | Sample: always **1 walkthrough sample per control** (auto-selected) + evidence requested per test attribute | same |
+| 5 | Evidence read (PDF/Word/Excel/CSV/text), linked to its control by ID in file name or content; every RCM test attribute concluded Pass / Partial / Deficiency / Not tested with annotations (file, page/line or sheet/row); conclusion, observations, report (print/PDF) and Excel workpaper | same |
+
+Demo files: `public/demo/de-ptp/` – `Sample_RCM_PTP.xlsx`, P2P SOP and walkthrough notes, and one evidence pack per control
+(`evidence/P2P-xx_DE_Evidence.*`). Designed exceptions: P2P 01, 11, 16, 18 (deficient), P2P 05, 24 (partial).
+
+| Path | What |
+|---|---|
+| `engine/rcmParser.js` | Finds the RCM header row and maps columns by header text; splits test attributes |
+| `engine/rcmAnalysis.js` | KPIs, sub-process profile, RCM quality checks, assertion coverage, design flags, attribute labels |
+| `engine/planning.js` | Evidence request per attribute, sample per control, SOP-clause mapping and RCM-generation processing |
+| `engine/deTest.js` | Test of design per control (sections "Attribute n" or keyword match), annotations, observations, summary |
+| `engine/deReaders.js` | Evidence readers keeping page/line or sheet/row locations; links files to controls |
+| `exportDe.js` | RCM / analysis download and the DE workpaper |
+
+## Module URLs and embedding
+Each module has its own URL (hash routing, works on GitHub Pages):
+
+```
+https://<host>/<repo>/#/de-with-rcm
+https://<host>/<repo>/#/de-without-rcm
+https://<host>/<repo>/#/nfs-vendor-bank        (and itgc-change, itgc-password, fs-credit-sanction)
+```
+
+Add `?embed=1` to hide the top bar and the "All modules" link, e.g. in an iframe:
+
+```html
+<iframe src="https://<host>/<repo>/#/de-with-rcm?embed=1" style="width:100%;height:900px;border:0"></iframe>
+```
+
+`?module=de-with-rcm&embed=1` (query string instead of hash) works too.
