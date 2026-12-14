@@ -1,6 +1,8 @@
 // Demo files served from public/demo/de-ptp (Procure-to-Pay, fictitious client).
 export const DEMO_DIR = "demo/de-ptp";
 export const DEMO_RCM = "Sample_RCM_PTP.xlsx";
+// Bump when a demo file changes so browsers do not reuse an old cached copy
+export const DEMO_VERSION = "2026-12-14b";
 export const DEMO_DOCS = ["P2P_SOP_Procure_to_Pay_v2.1.pdf", "P2P_Walkthrough_Notes_12-Nov-2026.pdf"];
 export const COMPANY = "Avantika Industries Ltd";
 // Walkthrough sample and evidence pack per control of the sample RCM
@@ -101,4 +103,109 @@ export const DEMO_EVIDENCE = {
     "sample": "Contract expiry tracker - Oct-2026",
     "file": "P2P-24_DE_Evidence.pdf"
   }
+};
+
+// Attributes per test procedure (TP1, TP2 …) for the P2P controls. Used when an RCM for these
+// controls has no Attributes column (e.g. the original RCM, or an old cached copy).
+export const DEMO_ATTRIBUTES = {
+ "P2P 01": [
+  "1, 2",
+  "2, 3",
+  "2, 3",
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 02": [
+  "1, 2, 3, 4, 5",
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 03": [
+  "1, 2",
+  "2, 3"
+ ],
+ "P2P 04": [
+  "1, 2",
+  "1, 2",
+  "2, 3",
+  "2, 3"
+ ],
+ "P2P 05": [
+  "1, 2"
+ ],
+ "P2P 06": [
+  "1, 2, 3, 4, 5",
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 07": [
+  "1, 2, 3, 4, 5",
+  "1, 2, 3, 4, 5",
+  "1, 2"
+ ],
+ "P2P 08": [
+  "1, 2, 3, 4, 5",
+  "1, 2"
+ ],
+ "P2P 09": [
+  "1, 2",
+  "1, 2",
+  "1, 2, 3, 4, 5",
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 10": [
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 11": [
+  "1, 2",
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 12": [
+  "1, 2, 3, 4, 5",
+  "1, 2"
+ ],
+ "P2P 13": [
+  "2, 3",
+  "2, 3",
+  "1, 2"
+ ],
+ "P2P 14": [
+  "1, 2, 3, 4, 5",
+  "1, 2"
+ ],
+ "P2P 15": [
+  "1, 2, 3, 4, 5",
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 16": [
+  "1, 2, 4",
+  "2, 3"
+ ],
+ "P2P 17": [
+  "2, 3",
+  "1, 2, 4"
+ ],
+ "P2P 18": [
+  "1, 2, 3, 4, 5",
+  "1, 2, 3"
+ ],
+ "P2P 19": [
+  "1, 2, 4",
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 20": [
+  "1, 2, 3, 4, 5",
+  "1, 2, 3"
+ ],
+ "P2P 21": [
+  "1, 2, 3, 4, 5"
+ ],
+ "P2P 22": [
+  "2, 3"
+ ],
+ "P2P 23": [
+  "1, 2, 3, 4, 5",
+  "2, 3"
+ ],
+ "P2P 24": [
+  "1, 2, 3",
+  "1, 2, 3"
+ ]
 };

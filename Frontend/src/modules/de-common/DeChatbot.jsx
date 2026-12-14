@@ -14,7 +14,7 @@ import { analyseRcm } from "./engine/rcmAnalysis";
 import { buildTestProcedures, overallSummary, sampleFromEvidence, testControl } from "./engine/deTest";
 import { evidenceFor, generationProcedures, mapToSop, sampleFor, sopClauses } from "./engine/planning";
 import { isSheet, matchControls, readEvidence, readSheets } from "./engine/deReaders";
-import { COMPANY, DEMO_DIR, DEMO_DOCS, DEMO_EVIDENCE, DEMO_RCM } from "./data/demo";
+import { COMPANY, DEMO_ATTRIBUTES, DEMO_DIR, DEMO_DOCS, DEMO_EVIDENCE, DEMO_RCM, DEMO_VERSION } from "./data/demo";
 
 // Excel writers load on first download
 const exporter = () => import("./exportDe");
@@ -25,9 +25,27 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? "" : /s$/.test(w) ? "es" : "s"}`;
 
 async function demoFile(path) {
   const name = path.split("/").pop();
-  const res = await fetch(`${import.meta.env.BASE_URL}${DEMO_DIR}/${path}`);
+  const res = await fetch(`${import.meta.env.BASE_URL}${DEMO_DIR}/${path}?v=${DEMO_VERSION}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`demo file ${name} not found (${res.status})`);
   return new File([await res.blob()], name);
+}
+
+// P2P controls: fill any blank attributes from the standard mapping, so the Attributes
+// column is never empty even when the RCM (or an old cached copy) has no Attributes column.
+function fillAttributes(parsed) {
+  let filled = 0;
+  parsed.controls.forEach((c) => {
+    const std = DEMO_ATTRIBUTES[c.id];
+    if (!std) return;
+    c.stepAttrs = c.steps.map((_, i) => {
+      if (c.stepAttrs?.[i]) return c.stepAttrs[i];
+      if (std[i]) filled++;
+      return std[i] || "";
+    });
+    if (!c.attributesText) c.attributesText = c.stepAttrs.map((a, i) => `TP${i + 1}-${a || "–"}`).join("  ");
+  });
+  if (filled) parsed.attributesSource = "standard";
+  return parsed;
 }
 
 const population = (f) =>
@@ -143,7 +161,7 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
     setBusy(true);
     let analysis;
     try {
-      const parsed = parseRcm(await readSheets(file));
+      const parsed = fillAttributes(parseRcm(await readSheets(file)));
       if (!parsed.controls.length) throw new Error("the RCM sheet has no control rows");
       analysis = analyseRcm(parsed);
     } catch (e) {
@@ -290,7 +308,7 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
     setBusy(true);
     try {
       // Scripted demo: the RCM produced for the process is the shared Procure-to-Pay RCM.
-      const parsed = parseRcm(await readSheets(await demoFile(DEMO_RCM)));
+      const parsed = fillAttributes(parseRcm(await readSheets(await demoFile(DEMO_RCM))));
       c.analysis = analyseRcm(parsed);
       c.demo = true;
     } catch (e) {
