@@ -23,7 +23,7 @@ export const deWithRcmModule = {
     intro: (
       <>
         I read your <strong>risk and control matrix</strong>, analyse it – profile of the controls, RCM quality checks and a preliminary design read of every control – and let you choose the controls to test. For each
-        control I take <strong>one walkthrough sample</strong>, ask for the evidence, test the design of every RCM test attribute and give you the conclusion, observations, report and Excel workpaper.
+        control I take <strong>one walkthrough sample</strong>, ask for the evidence, test the design of every RCM test procedure and give you the conclusion, observations, report and Excel workpaper.
       </>
     ),
     summaryTable: {
@@ -34,7 +34,7 @@ export const deWithRcmModule = {
         { step: "2", what: "I analyse the RCM – controls by sub-process, quality checks, assertion coverage, design read; view any control from the dropdown", need: "Nothing – watch the processing" },
         { step: "3", what: "Select the controls to test", need: "Tick the controls and press Proceed" },
         { step: "4", what: "I select one walkthrough sample per control and list the evidence needed", need: "Upload the evidence" },
-        { step: "5", what: "I test the design of every attribute, annotate the evidence and give you the conclusion, report and workpaper", need: "Nothing" },
+        { step: "5", what: "I test the design of every test procedure, annotate the evidence and give you the conclusion, report and workpaper", need: "Nothing" },
       ],
     },
     closing: <div>Shall we start? Press Upload RCM, or try the flow with the sample Procure-to-Pay RCM.</div>,
@@ -56,8 +56,8 @@ export const deWithoutRcmModule = {
     assistantName: "design effectiveness testing assistant",
     intro: (
       <>
-        I build the <strong>risk and control matrix</strong> for the process from its SOP and walkthrough – risks, control activities traced to the SOP, classification, assertions and test attributes. You then choose the
-        controls to test; for each I take <strong>one walkthrough sample</strong>, ask for the evidence, test the design of every attribute and write up the conclusion, observations, report and workpaper.
+        I build the <strong>risk and control matrix</strong> for the process from its SOP and walkthrough – risks, control activities traced to the SOP, classification, assertions, test procedures and attributes. You then choose the
+        controls to test; for each I take <strong>one walkthrough sample</strong>, ask for the evidence, test the design of every test procedure and write up the conclusion, observations, report and workpaper.
       </>
     ),
     summaryTable: {
@@ -68,7 +68,7 @@ export const deWithoutRcmModule = {
         { step: "2", what: "I identify the risks and controls, agree the walkthrough to the SOP and generate the RCM", need: "Nothing – watch the processing" },
         { step: "3", what: "Select the controls to test", need: "Tick the controls and press Proceed" },
         { step: "4", what: "I select one walkthrough sample per control and list the evidence needed", need: "Upload the evidence" },
-        { step: "5", what: "I test the design of every attribute, annotate the evidence and give you the conclusion, report and workpaper", need: "Nothing" },
+        { step: "5", what: "I test the design of every test procedure, annotate the evidence and give you the conclusion, report and workpaper", need: "Nothing" },
       ],
     },
     closing: <div>Shall we create the RCM? Press Create RCM, or try the whole flow with the demo files.</div>,

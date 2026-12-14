@@ -24,6 +24,40 @@ export function ControlTags({ c }) {
   );
 }
 
+const th = { padding: "8px 12px", textAlign: "left", fontSize: 11.5, fontWeight: 700, color: "#ffffff", background: "#000000", whiteSpace: "nowrap" };
+const td = { padding: "8px 12px", fontSize: 12.5, color: "#1e293b", lineHeight: 1.5, borderTop: "1px solid #e2e8f0", verticalAlign: "top" };
+
+// RCM test procedures (TP1, TP2 …) with the attributes mapped to each
+export function TestProcedureTable({ c }) {
+  if (!c.steps.length) return <div style={{ fontSize: 12.5, color: "#64748b" }}>No test procedures in the RCM.</div>;
+  return (
+    <div style={{ overflowX: "auto", border: "1px solid #e2e8f0", borderRadius: 8 }}>
+      <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
+        <thead>
+          <tr>
+            <th style={th}>Test procedure</th>
+            <th style={{ ...th, width: 150 }}>Attributes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {c.steps.map((s, i) => (
+            <tr key={i} style={{ background: i % 2 ? "#fafbfc" : "#ffffff" }}>
+              <td style={td}>
+                <b>
+                  TP{i + 1}
+                  {c.stepLabels?.[i] ? `-${c.stepLabels[i]}` : ""}
+                </b>{" "}
+                – {s}
+              </td>
+              <td style={{ ...td, whiteSpace: "nowrap", fontWeight: 600 }}>{c.stepAttrs?.[i] || "–"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 // Full detail of one RCM control
 export default function ControlDetail({ c, compact }) {
   return (
@@ -51,17 +85,8 @@ export default function ControlDetail({ c, compact }) {
         {c.sopRef && <Field label="SOP reference">{`${c.sopRef} – ${c.sopText}`}</Field>}
       </div>
       <div style={{ marginTop: 12 }}>
-        <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: "#94a3b8", marginBottom: 4 }}>Test attributes (test of design)</div>
-        <ol style={{ margin: 0, paddingLeft: 0, listStyle: "none", display: "grid", gap: 4 }}>
-          {c.steps.map((s, i) => (
-            <li key={i} style={{ display: "flex", gap: 8, fontSize: 12.5, color: "#1e293b", lineHeight: 1.5 }}>
-              <span style={{ fontWeight: 700, color: "#26890D", minWidth: 24 }}>A{i + 1}</span>
-              <span>
-                <b>{c.stepLabels?.[i]}</b> – {s}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: "#94a3b8", marginBottom: 6 }}>Test procedures and attributes (test of design)</div>
+        <TestProcedureTable c={c} />
       </div>
       {c.flags?.length > 0 && (
         <div style={{ marginTop: 12 }}>

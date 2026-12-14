@@ -11,7 +11,7 @@ const TONES = {
 };
 
 // Final result: overall banner, one row per control (expands to the exception
-// summary and attribute results), report and workpaper buttons.
+// summary and test procedure results), report and workpaper buttons.
 export default function DeResults({ runs, overall, onOpenReport, onDownloadExcel }) {
   const [open, setOpen] = useState(() => new Set(runs.filter((r) => r.exceptions.length).slice(0, 1).map((r) => r.control.id)));
   const bad = overall.notEffective > 0;
@@ -31,7 +31,7 @@ export default function DeResults({ runs, overall, onOpenReport, onDownloadExcel
           {overall.pending ? ` · ${overall.pending} pending evidence` : ""}
         </div>
         <div style={{ fontSize: 13, color: "#334155", marginTop: 4 }}>
-          {overall.attributes} attributes tested · {overall.passed} pass · {overall.partial} partial · {overall.deficiencies} deficient · {overall.exceptions} observation{overall.exceptions === 1 ? "" : "s"}
+          {overall.attributes} test procedures tested · {overall.passed} pass · {overall.partial} partial · {overall.deficiencies} deficient · {overall.exceptions} observation{overall.exceptions === 1 ? "" : "s"}
         </div>
         <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Test of design · 1 walkthrough sample per control</div>
       </div>
@@ -40,7 +40,7 @@ export default function DeResults({ runs, overall, onOpenReport, onDownloadExcel
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, minWidth: 720 }}>
           <thead>
             <tr style={{ background: "#f8fafc" }}>
-              {["", "Control", "Sample", "Attributes", "Pass", "Partial", "Deficient", "Conclusion"].map((h, i) => (
+              {["", "Control", "Sample", "Test procedures", "Pass", "Partial", "Deficient", "Conclusion"].map((h, i) => (
                 <th key={i} style={{ padding: "9px 10px", textAlign: i > 2 && i < 7 ? "right" : "left", color: "#64748b", fontWeight: 600, borderBottom: "1px solid #e2e8f0", fontSize: 11.5, whiteSpace: "nowrap" }}>
                   {h}
                 </th>
@@ -81,17 +81,18 @@ export default function DeResults({ runs, overall, onOpenReport, onDownloadExcel
                             </ul>
                           </div>
                         ) : (
-                          <div style={{ fontSize: 12.5, color: "#166534", marginBottom: 10 }}>No exceptions – every attribute agreed to the evidence for sample {r.sample}.</div>
+                          <div style={{ fontSize: 12.5, color: "#166534", marginBottom: 10 }}>No exceptions – every test procedure agreed to the evidence for sample {r.sample}.</div>
                         )}
                         <div style={{ display: "grid", gap: 6 }}>
                           {r.results.map((x) => (
                             <div key={x.attr.id} style={{ display: "flex", gap: 10, alignItems: "baseline", fontSize: 12.5, color: "#334155" }}>
-                              <span style={{ fontWeight: 700, color: "#26890D", minWidth: 24 }}>{x.attr.id}</span>
+                              <span style={{ fontWeight: 700, color: "#26890D", minWidth: 32 }}>{x.attr.id}</span>
                               <span style={{ minWidth: 90 }}>
                                 <Badge value={x.status} />
                               </span>
                               <span>
-                                <b>{x.attr.label}.</b> {x.observation}
+                                <b>{x.attr.label}.</b>
+                                {x.attr.attributes && <span style={{ color: "#64748b" }}> (Attributes {x.attr.attributes})</span>} {x.observation}
                                 {x.annotations.length > 0 && <span style={{ color: "#94a3b8" }}> [{x.annotations.map((a) => `${a.ref} ${a.code} ${a.location}`).join("; ")}]</span>}
                               </span>
                             </div>

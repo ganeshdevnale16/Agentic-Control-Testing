@@ -173,6 +173,10 @@ Both live in `src/modules/de-common/` and share one engine and chat flow (`DeCha
 Demo files: `public/demo/de-ptp/` – `Sample_RCM_PTP.xlsx`, P2P SOP and walkthrough notes, and one evidence pack per control
 (`evidence/P2P-xx_DE_Evidence.*`). Designed exceptions: P2P 01, 11, 16, 18 (deficient), P2P 05, 24 (partial).
 
+RCM columns used for testing: **Test Procedure** (steps numbered `TP1.`, `TP2.` … or `1.`, `2.` …) and **Attributes**
+(attributes per test procedure, e.g. `TP1-1, 2  TP2-2, 3  TP4-1, 2, 3, 4, 5`). An older RCM with a "Test Attributes"
+column still loads. In the tool every step is shown as TP1, TP2 … in a Test procedure | Attributes table.
+
 | Path | What |
 |---|---|
 | `engine/rcmParser.js` | Finds the RCM header row and maps columns by header text; splits test attributes |

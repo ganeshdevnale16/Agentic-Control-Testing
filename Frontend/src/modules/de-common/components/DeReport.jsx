@@ -31,12 +31,12 @@ function Table({ head, rows, widths }) {
 }
 
 const SEVERITY = [
-  ["Pass", "Attribute designed appropriately – agreed to the evidence without exception (✓)."],
-  ["Partial", "Attribute partly meets the design criterion (◐)."],
-  ["Deficiency", "Design gap – the attribute does not meet the design criterion (✗)."],
-  ["Not tested", "No evidence received for the attribute – design not concluded."],
+  ["Pass", "Test procedure designed appropriately – agreed to the evidence without exception (✓)."],
+  ["Partial", "Test procedure partly meets the design criterion (◐)."],
+  ["Deficiency", "Design gap – the test procedure does not meet the design criterion (✗)."],
+  ["Not tested", "No evidence received for the test procedure – design not concluded."],
   ["High", "Key, high-risk or fraud-risk control – the gap leaves the risk unaddressed. Remediate immediately."],
-  ["Medium", "Weakens the control; other attributes or controls partly mitigate it."],
+  ["Medium", "Weakens the control; other test procedures or controls partly mitigate it."],
   ["Low", "Documentation or hygiene point with limited standalone impact."],
 ];
 
@@ -122,7 +122,7 @@ export default function DeReport({ data, onClose, onDownloadExcel }) {
               {overall.notEffective ? ` · ${overall.notEffective} not effectively designed` : ""}
               {overall.pending ? ` · ${overall.pending} pending evidence` : ""}
             </b>
-            {overall.attributes} attributes tested on one walkthrough sample per control: {overall.passed} pass, {overall.partial} partial, {overall.deficiencies} deficient.
+            {overall.attributes} test procedures tested on one walkthrough sample per control: {overall.passed} pass, {overall.partial} partial, {overall.deficiencies} deficient.
             <div style={{ marginTop: 6 }}>
               <b>Scope:</b> design only. Operating effectiveness not tested.
             </div>
@@ -142,7 +142,7 @@ export default function DeReport({ data, onClose, onDownloadExcel }) {
             </div>
             <div>
               <b>{overall.attributes}</b>
-              <span>Attributes tested</span>
+              <span>Test procedures tested</span>
             </div>
           </div>
           <Table
@@ -154,7 +154,7 @@ export default function DeReport({ data, onClose, onDownloadExcel }) {
           {meta.generated && <p>The RCM was generated from {meta.rcmSource}. Each control is traced to the SOP clause it comes from.</p>}
           <p>
             {analysis.kpis.total} controls · {analysis.kpis.key} key · {analysis.kpis.automated} automated / {analysis.kpis.manual} manual · {analysis.kpis.preventive} preventive / {analysis.kpis.detective} detective · {analysis.kpis.high} high inherent risk ·{" "}
-            {analysis.kpis.steps} test attributes.
+            {analysis.kpis.steps} test procedures.
           </p>
           <Table head={["Check", "Result", "Detail"]} widths={["210px", "80px"]} rows={analysis.checks.map((c) => [c.check, <Badge key="r" value={c.result} />, c.detail])} />
 
@@ -180,7 +180,7 @@ export default function DeReport({ data, onClose, onDownloadExcel }) {
                   ["Evidence", r.evidence.map((e) => `${e.code} ${e.name}`).join("; ") || "None received"],
                 ]}
               />
-              <Table head={["Attr", "Attribute", "Design criterion (RCM test attribute)", "Result", "Tick"]} widths={["40px", "150px"]} rows={r.results.map((x) => [x.attr.id, x.attr.label, x.attr.criterion, <Badge key="b" value={x.status} />, x.tick])} />
+              <Table head={["TP", "Test procedure", "Design criterion (RCM test procedure)", "Attributes", "Result", "Tick"]} widths={["40px", "150px", undefined, "80px"]} rows={r.results.map((x) => [x.attr.id, x.attr.label, x.attr.criterion, x.attr.attributes || "–", <Badge key="b" value={x.status} />, x.tick])} />
               {r.results.map((x) => (
                 <div key={x.attr.id} className="rp-nar">
                   <div className="rp-nar-h">
@@ -217,7 +217,7 @@ export default function DeReport({ data, onClose, onDownloadExcel }) {
                 <Badge value={e.severity} />
               </div>
               <dl>
-                <dt>Attributes</dt>
+                <dt>Test procedure</dt>
                 <dd>{e.attrIds.join(", ")}</dd>
                 <dt>Condition</dt>
                 <dd>{e.condition}</dd>

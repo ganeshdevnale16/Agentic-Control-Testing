@@ -60,7 +60,8 @@ export function controlFlags(c, ctx = {}) {
   if (!c.owner) add("Ownership", "Medium", "Control owner is not named.");
   else if (ctx.placeholderOwner) add("Ownership", "Low", `Control owner "${c.owner}" looks like a placeholder – name the role/person who performs the control.`);
   if (!c.frequency) add("Frequency", "Medium", "Frequency is not stated.");
-  if (!c.steps.length || !c.testAttributesText) add("Test attributes", "Medium", "No test attributes – the test of design cannot be planned from the RCM.");
+  if (!c.steps.length || !c.testAttributesText) add("Test procedures", "Medium", "No test procedures – the test of design cannot be planned from the RCM.");
+  else if (c.stepAttrs && c.stepAttrs.some((a) => !a)) add("Attributes", "Low", `No attributes for ${c.stepAttrs.map((a, i) => (a ? null : `TP${i + 1}`)).filter(Boolean).join(", ")}.`);
   if (!c.assertions.length) add("Assertions", "Low", "No financial statement assertion mapped.");
   if (isAuto(c) && periodic(c.frequency)) add("Nature vs frequency", "Low", `Automated control with a periodic frequency (${c.frequency}) – the periodic part is a manual review; consider splitting it into a separate manual control.`);
   if (isAuto(c) && /review|reviewed|approved by|approvals? from|obtained|monitored/i.test(c.description))
@@ -138,7 +139,9 @@ export function analyseRcm(parsed) {
   const incomplete = controls.filter((c) => !c.description || !c.risk || !c.frequency || !c.type || !c.nature || !c.owner);
   chk("Mandatory fields filled for every control", !incomplete.length, incomplete.length ? `${plural(incomplete.length, "control")} with blanks: ${incomplete.map((c) => c.id).join(", ")}` : "Risk, description, type, nature, frequency and owner filled for all controls.", incomplete.map((c) => c.id));
   const noSteps = controls.filter((c) => !c.testAttributesText);
-  chk("Test attributes defined", !noSteps.length, noSteps.length ? `No test attributes: ${noSteps.map((c) => c.id).join(", ")}` : `${kpis.steps} test attributes across ${plural(controls.length, "control")} (${(kpis.steps / Math.max(controls.length, 1)).toFixed(1)} per control).`, noSteps.map((c) => c.id));
+  chk("Test procedures defined", !noSteps.length, noSteps.length ? `No test procedures: ${noSteps.map((c) => c.id).join(", ")}` : `${kpis.steps} test procedures across ${plural(controls.length, "control")} (${(kpis.steps / Math.max(controls.length, 1)).toFixed(1)} per control).`, noSteps.map((c) => c.id));
+  const noAttr = controls.filter((c) => c.steps.length && c.stepAttrs?.some((a) => !a));
+  chk("Attributes mapped to test procedures", !noAttr.length && parsed.columns.attributes !== undefined, parsed.columns.attributes === undefined ? "No Attributes column in the RCM – attributes per test procedure (e.g. TP1-1, 2) not defined." : noAttr.length ? `Test procedures without attributes: ${noAttr.map((c) => c.id).join(", ")}.` : `Attributes defined for all ${kpis.steps} test procedures.`, noAttr.map((c) => c.id), true);
   const variants = {};
   controls.forEach((c) => c.frequency && (variants[norm(c.frequency)] = variants[norm(c.frequency)] || new Set()).add(c.frequency));
   const inconsistent = Object.values(variants).filter((s) => s.size > 1).map((s) => [...s]);
@@ -167,8 +170,8 @@ export function analyseRcm(parsed) {
     },
     {
       id: "r-controls",
-      label: "Extract controls and test attributes",
-      detail: `${plural(controls.length, "control")} · ${plural(kpis.steps, "test attribute")}`,
+      label: "Extract controls, test procedures and attributes",
+      detail: `${plural(controls.length, "control")} · ${plural(kpis.steps, "test procedure")}`,
       subChecks: bySubProcess.map((g) => ({ text: `${g.name}: ${plural(g.controls, "control")} (${g.ids}) · ${g.key} key`, status: "pass", log: [`[EXTRACT] ${g.name} → ${g.controls} controls`] })),
     },
     {

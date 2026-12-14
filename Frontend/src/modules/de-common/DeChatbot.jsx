@@ -21,7 +21,7 @@ const exporter = () => import("./exportDe");
 
 const TOTAL_STEPS = 5;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : /s$/.test(w) ? "es" : "s"}`;
 
 async function demoFile(path) {
   const name = path.split("/").pop();
@@ -126,7 +126,7 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
           <StepBadge index={1} total={TOTAL_STEPS} label="Upload RCM" />
           <div>
             Please upload the <strong>risk and control matrix</strong> (Excel or CSV). I'll find the header row and the columns myself – control ID, risk, control description, type, nature, frequency, owner,
-            assertions and the test attributes – then analyse the matrix and list every control for you to choose from.
+            assertions, the test procedures and the attributes – then analyse the matrix and list every control for you to choose from.
           </div>
         </>
       ),
@@ -169,7 +169,7 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
         ),
         checks: analysis.procedures,
         runningLabel: "Analysing the RCM…",
-        doneLabel: `RCM analysed – ${plural(analysis.kpis.total, "control")}, ${plural(analysis.kpis.steps, "test attribute")}, ${plural(analysis.checks.filter((x) => x.result !== "Pass").length, "point")} raised.`,
+        doneLabel: `RCM analysed – ${plural(analysis.kpis.total, "control")}, ${plural(analysis.kpis.steps, "test procedure")}, ${plural(analysis.checks.filter((x) => x.result !== "Pass").length, "point")} raised.`,
         onComplete: afterAnalysis,
       },
       350
@@ -224,7 +224,7 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
           <StepBadge index={1} total={TOTAL_STEPS} label="SOP & walkthrough" />
           <div>
             Let's build the RCM. Please upload the <strong>SOP</strong> for the process and the <strong>walkthrough</strong> (transcript or notes) – PDF, Word or text. I'll read them, identify the risks and the
-            control activities, agree the walkthrough to the SOP and generate the RCM with the test attributes.
+            control activities, agree the walkthrough to the SOP and generate the RCM with the test procedures and attributes.
           </div>
         </>
       ),
@@ -312,7 +312,7 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
         ),
         checks: generationProcedures({ analysis: c.analysis, sopDoc: c.sopDoc, wtDoc: c.wtDoc, clauses }),
         runningLabel: "Generating the RCM…",
-        doneLabel: `RCM generated – ${plural(c.analysis.kpis.total, "control")}, ${plural(c.analysis.kpis.steps, "test attribute")}.`,
+        doneLabel: `RCM generated – ${plural(c.analysis.kpis.total, "control")}, ${plural(c.analysis.kpis.steps, "test procedure")}.`,
         onComplete: afterAnalysis,
       },
       350
@@ -373,12 +373,13 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
                 title: "Evidence requested",
                 columns: [
                   { key: "id", label: "Control", mono: true },
-                  { key: "attr", label: "Attr" },
-                  { key: "label", label: "Attribute", minWidth: 200 },
+                  { key: "attr", label: "TP" },
+                  { key: "label", label: "Test procedure", minWidth: 200 },
+                  { key: "attrs", label: "Attributes", minWidth: 90 },
                   { key: "ev", label: "Evidence requested", minWidth: 320 },
                   { key: "status", label: "Status", type: "badge" },
                 ],
-                rows: c.selected.flatMap((x) => x.steps.map((s, i) => ({ id: x.id, attr: `A${i + 1}`, label: x.stepLabels[i], ev: evidenceFor(x.stepLabels[i], s), status: "Awaiting" }))),
+                rows: c.selected.flatMap((x) => x.steps.map((s, i) => ({ id: x.id, attr: `TP${i + 1}`, label: x.stepLabels[i], attrs: x.stepAttrs?.[i] || "–", ev: evidenceFor(x.stepLabels[i], s), status: "Awaiting" }))),
               },
             ]}
           />
@@ -480,7 +481,7 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
         intro: (
           <>
             <StepBadge index={5} total={TOTAL_STEPS} label="Test of design" />
-            <div>Testing the design of every attribute against the evidence for the walkthrough sample and annotating each finding…</div>
+            <div>Testing the design of every test procedure against the evidence for the walkthrough sample and annotating each finding…</div>
           </>
         ),
         checks: buildTestProcedures(c.runs),
@@ -550,22 +551,23 @@ export default function DeChatbot({ config, onTitle, onNewChat }) {
         ),
         tables: [
           {
-            title: "Attribute results",
+            title: "Test procedure results",
             columns: [
-              { key: "id", label: "Attr" },
-              { key: "label", label: "Attribute", minWidth: 180 },
+              { key: "id", label: "TP" },
+              { key: "label", label: "Test procedure", minWidth: 180 },
+              { key: "attrs", label: "Attributes", minWidth: 90 },
               { key: "status", label: "Result", type: "badge" },
               { key: "observation", label: "Observation", minWidth: 360 },
               { key: "refs", label: "Annotations", minWidth: 160 },
             ],
-            rows: run.results.map((x) => ({ id: x.attr.id, label: x.attr.label, status: x.status, observation: x.observation, refs: x.annotations.map((a) => `${a.ref} (${a.code} ${a.location})`).join("; ") })),
+            rows: run.results.map((x) => ({ id: x.attr.id, label: x.attr.label, attrs: x.attr.attributes || "–", status: x.status, observation: x.observation, refs: x.annotations.map((a) => `${a.ref} (${a.code} ${a.location})`).join("; ") })),
           },
         ],
       });
     }
     if (/why|exception|observ|fail|deficien|issue|recommend|finding/.test(l)) {
       const ex = runs.flatMap((r) => r.exceptions);
-      if (!ex.length) return sayText("No design observations – every tested attribute agreed to the evidence.");
+      if (!ex.length) return sayText("No design observations – every test procedure agreed to the evidence.");
       return say({ type: "exceptions", content: <div>{plural(ex.length, "design observation")}:</div>, exceptions: ex });
     }
     return sayText(`I can show any tested control (${runs.map((r) => r.control.id).join(", ")}), list the observations, open the report or download the workpaper or the RCM.`);

@@ -23,7 +23,7 @@ export default function RcmOverview({ analysis, intro, generated }) {
         <Kpi value={`${k.automated} / ${k.manual}`} label="Automated / manual" />
         <Kpi value={`${k.preventive} / ${k.detective}`} label="Preventive / detective" />
         <Kpi value={k.high} label={`High inherent risk · ${k.fraud} fraud`} tone={k.high ? "warn" : undefined} />
-        <Kpi value={k.steps} label="Test attributes" />
+        <Kpi value={k.steps} label="Test procedures" />
         <Kpi value={checkGaps} label="RCM points raised" tone={checkGaps ? "bad" : undefined} />
       </div>
       <DataTablesBlock
@@ -44,9 +44,10 @@ export default function RcmOverview({ analysis, intro, generated }) {
                     { key: "nature", label: "Nature" },
                     { key: "frequency", label: "Frequency", minWidth: 150 },
                     { key: "owner", label: "Owner" },
-                    { key: "attrs", label: "Attributes" },
+                    { key: "procs", label: "Test procedure", minWidth: 380 },
+                    { key: "attributesText", label: "Attributes", minWidth: 170 },
                   ],
-                  rows: analysis.controls.map((c) => ({ ...c, attrs: c.steps.length })),
+                  rows: analysis.controls.map((c) => ({ ...c, procs: c.steps.map((s, i) => `TP${i + 1}. ${s}`).join("  "), attributesText: c.steps.map((_, i) => `TP${i + 1}-${c.stepAttrs?.[i] || "–"}`).join("  ") })),
                 },
               ]
             : []),

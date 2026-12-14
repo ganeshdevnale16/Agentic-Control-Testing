@@ -33,7 +33,8 @@ const FIELDS = [
   ["frequency", [/frequency/i]],
   ["owner", [/control owner/i, /^owner$/i, /performer|performed by/i]],
   ["processOwner", [/process owner/i]],
-  ["testAttributes", [/test attribute|test (procedure|step)s?|testing procedure|test of design/i]],
+  ["testAttributes", [/test procedure|test attribute|test steps?|testing procedure|test of design/i]],
+  ["attributes", [/^attributes?$/i, /attributes? (ref|no|mapping)/i]],
   ["evidence", [/key evidence|evidence|key report/i]],
 ];
 
@@ -79,15 +80,38 @@ function mapColumns(headers) {
   return { map, assertionCols };
 }
 
-// "1. Verify ... 2. Review ..." → ["Verify ...", "Review ..."]
+// "TP1. Verify ... TP2. Review ..." (or "1. Verify ... 2. Review ...") → ["Verify ...", "Review ..."]
+const STEP_START = /(?:^|\n|\s)(?=(?:TP\s?\d{1,2}\s*[.):\-–]|\(?\d{1,2}[.)])\s*)/i;
+const STEP_PREFIX = /^(?:TP\s?\d{1,2}\s*[.):\-–]|\(?\d{1,2}[.)])\s*/i;
 export function splitSteps(text) {
   const t = keepLines(text);
   if (!t) return [];
-  const parts = t.split(/(?:^|\n|\s)(?=\(?\d{1,2}[.)]\s+)/).map((p) => p.trim()).filter(Boolean);
+  const parts = t.split(STEP_START).map((p) => p.trim()).filter(Boolean);
   const steps = parts
-    .map((p) => p.replace(/^\(?\d{1,2}[.)]\s+/, "").replace(/\s*\n\s*/g, " ").replace(/\s*\.\s*\.$/, ".").trim())
+    .map((p) => p.replace(STEP_PREFIX, "").replace(/\s*\n\s*/g, " ").replace(/\s*\.\s*\.$/, ".").trim())
     .filter((p) => p.length > 8);
   return steps.length ? steps : [clean(t)];
+}
+
+// Attributes column: "TP1-1, 2  TP2-2,3  TP4-1,2,3,4,5" → ["1, 2", "2, 3", "", "1, 2, 3, 4, 5"].
+// Without TP tags, one value per line (or one value for a single test procedure).
+const fmtList = (s) => s.split(/[,\s/]+/).filter(Boolean).join(", ");
+export function splitAttributes(text, n) {
+  const t = keepLines(text);
+  const out = Array.from({ length: n }, () => "");
+  if (!t) return out;
+  const tagged = [...t.matchAll(/TP\s?(\d{1,2})\s*[-–:=]\s*([\d,\s/]+?)(?=\s*TP\s?\d|\s*$)/gi)];
+  if (tagged.length) {
+    tagged.forEach((m) => {
+      const i = +m[1] - 1;
+      if (i >= 0 && i < n) out[i] = out[i] ? `${out[i]}, ${fmtList(m[2])}` : fmtList(m[2]);
+    });
+    return out;
+  }
+  const lines = t.split(/\n|;/).map((l) => l.replace(/^\(?\d{1,2}[.)]\s+/, "").trim()).filter(Boolean);
+  if (lines.length === n) return lines.map(fmtList);
+  if (n === 1) return [fmtList(t)];
+  return out.map((_, i) => (lines[i] ? fmtList(lines[i]) : ""));
 }
 
 const yes = (v) => /^(y|yes|p|x|✓|true|1)$/i.test(clean(v));
@@ -146,7 +170,10 @@ export function parseRcm(sheets) {
       evidence: clean(get(r, "evidence")),
       testAttributesText: taText,
       steps: splitSteps(taText),
+      attributesText: keepLines(get(r, "attributes")),
     });
+    const c = controls[controls.length - 1];
+    c.stepAttrs = splitAttributes(c.attributesText, c.steps.length);
   });
   const missingFields = ["id", "risk", "description", "type", "nature", "frequency", "owner", "testAttributes"].filter((f) => map[f] === undefined);
   return { controls, sheetName: sheet.name, headerRow: row + 1, headers, columns: map, assertionCols, missingFields };

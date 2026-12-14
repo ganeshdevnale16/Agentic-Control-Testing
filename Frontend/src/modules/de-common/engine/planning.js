@@ -1,4 +1,4 @@
-// Evidence request per RCM test attribute, walkthrough sample per control and
+// Evidence request per RCM test procedure, walkthrough sample per control and
 // (DE without RCM) the RCM-generation processing built from the SOP and the
 // walkthrough. Pure JS.
 import { clean } from "./rcmParser";
@@ -155,11 +155,11 @@ export function generationProcedures({ analysis, sopDoc, wtDoc, clauses }) {
     },
     {
       id: "g-attrs",
-      label: "Draft the test attributes (test of design plan)",
-      detail: `${plural(analysis.kpis.steps, "attribute")}`,
+      label: "Draft the test procedures and attributes (test of design plan)",
+      detail: `${plural(analysis.kpis.steps, "test procedure")}`,
       subChecks: bySubProcess.map((g) => {
         const cs = groups[g.name] || [];
-        return { text: `${g.name}: ${plural(cs.reduce((s, c) => s + c.steps.length, 0), "attribute")} across ${plural(cs.length, "control")}`, status: "pass", log: cs.flatMap((c) => c.stepLabels.map((l, i) => `[ATTRIBUTE] ${c.id} A${i + 1} ${l}`)) };
+        return { text: `${g.name}: ${plural(cs.reduce((s, c) => s + c.steps.length, 0), "test procedure")} across ${plural(cs.length, "control")}`, status: "pass", log: cs.flatMap((c) => c.stepLabels.map((l, i) => `[TEST PROCEDURE] ${c.id} TP${i + 1} ${l}${c.stepAttrs?.[i] ? ` – attributes ${c.stepAttrs[i]}` : ""}`)) };
       }),
     },
     { ...analysis.procedures[2], id: "g-quality", label: "Quality-check the generated RCM" },

@@ -1,5 +1,5 @@
 // Test of design on one walkthrough sample per control. Reads the evidence
-// lines, ties each to an RCM test attribute (by "Attribute n" sections or by
+// lines, ties each to an RCM test procedure (by "TP n" sections or by
 // keyword overlap), concludes Pass / Partial / Deficiency / Not tested and
 // writes annotations, observations and the narrative. Pure JS.
 import { clean } from "./rcmParser";
@@ -10,7 +10,7 @@ const stem = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6);
 export const tokens = (s) => [...new Set(clean(s).split(/[\s/,.()"“”:;-]+/).filter((w) => w.length > 2 && !STOP.has(w.toLowerCase())).map(stem).filter((w) => w.length > 2))];
 const quoted = (s) => [...String(s).matchAll(/["“]([^"”]{3,60})["”]/g)].map((m) => m[1].toLowerCase());
 
-const SECTION_RE = /^\s*(?:test\s+)?(?:attribute|step|A)\s?(\d{1,2})\s*[-–:.)]/i;
+const SECTION_RE = /^\s*(?:test\s+procedure|test\s+attribute|attribute|test\s+step|step|TP|A)\s?(\d{1,2})\s*[-–:.)]/i;
 const NEG_RE =
   /\b(?:exceptions? (?:noted|identified|found)|deviations?|not (?:been )?(?:refreshed|updated|reflected|reviewed|approved|end[\s-]?dated|restricted|signed|evidenced|performed|retained|blocked|deactivated|removed|authori[sz]ed)|no evidence|no (?:sign[\s-]?off|approval|review)\b|(?:remains?|still) active|overdue|outdated|unapproved|without an? (?:approved|access|approval)|ad[\s-]?hoc basis only|is not performed)\b/i;
 const PARTIAL_RE = /\b(?:partial(?:ly)?|only for|for only|not all|does not include all)\b/i;
@@ -61,7 +61,7 @@ const RECO = [
   [/tolerance/i, "Align the configured tolerance with the policy and restrict who can change it."],
   [/review|logged|monitor/i, "Perform and evidence the review at the frequency stated in the RCM – reviewer, date, comments on every item and follow-up of exceptions – and align the RCM frequency with practice."],
 ];
-const recoFor = (text) => RECO.find(([re]) => re.test(text))?.[1] || "Update the control design so that the attribute is met and retain evidence of performance.";
+const recoFor = (text) => RECO.find(([re]) => re.test(text))?.[1] || "Update the control design so that the test procedure is met and retain evidence of performance.";
 
 export function testControl({ control, sample, docs, index = 0 }) {
   const short = control.id.replace(/\s+/g, "");
@@ -69,7 +69,7 @@ export function testControl({ control, sample, docs, index = 0 }) {
   const results = control.steps.map((step, i) => {
     const n = i + 1;
     const label = control.stepLabels?.[i] || stepLabel(step);
-    const attr = { id: `A${n}`, label, criterion: step, procedure: `For walkthrough sample ${sample}, ${step.charAt(0).toLowerCase()}${step.slice(1)}` };
+    const attr = { id: `TP${n}`, label, criterion: step, attributes: control.stepAttrs?.[i] || "", procedure: `For walkthrough sample ${sample}, ${step.charAt(0).toLowerCase()}${step.slice(1)}` };
     const st = tokens(step);
     const qs = quoted(step);
     let lines = sections.flatMap((s) => s.byAttr[n] || []);
@@ -90,7 +90,7 @@ export function testControl({ control, sample, docs, index = 0 }) {
     }
     const body = lines.filter((l) => !l.heading);
     if (!body.length)
-      return { attr, status: "Not tested", tick: "–", observation: "No evidence provided that addresses this attribute.", annotations: [], via: "none", evidenceUsed: [] };
+      return { attr, status: "Not tested", tick: "–", observation: "No evidence provided that addresses this test procedure.", annotations: [], via: "none", evidenceUsed: [] };
 
     const joined = body.map((l) => l.text).join(" ");
     const stripped = stripQuotes(joined.replace(/system message:?[^.]*\./gi, " "));
@@ -128,7 +128,7 @@ export function testControl({ control, sample, docs, index = 0 }) {
       .map((x) => x.l);
     const pick = [hitLine, ...support].filter(Boolean).slice(0, status === "Pass" ? 2 : 3);
     const annotations = pick.map((l, k) => ({
-      ref: `${short}-A${n}.${k + 1}`,
+      ref: `${short}-TP${n}.${k + 1}`,
       attr: attr.id,
       control: control.id,
       code: l.doc.code,
@@ -202,7 +202,7 @@ export function testControl({ control, sample, docs, index = 0 }) {
     designEffective,
     designConclusion,
     conclusion: def.length ? "Not effectively designed" : nt.length ? "Not concluded" : part.length ? "Effective with observations" : "Effectively designed",
-    headline: `${def.length} of ${results.length} attributes deficient${def.length ? ` (${def.join(", ")})` : ""}; ${part.length ? `${part.join(", ")} partial; ` : ""}${pass.length ? `${pass.join(", ")} pass` : "none pass"}${nt.length ? `; ${nt.join(", ")} not tested` : ""}.`,
+    headline: `${def.length} of ${results.length} test procedures deficient${def.length ? ` (${def.join(", ")})` : ""}; ${part.length ? `${part.join(", ")} partial; ` : ""}${pass.length ? `${pass.join(", ")} pass` : "none pass"}${nt.length ? `; ${nt.join(", ")} not tested` : ""}.`,
     deficiency: def.length ? `Proposed severity: ${severity} (for human reviewer confirmation).` : "",
     severity,
     passed: pass.length,
@@ -242,7 +242,7 @@ export function buildTestProcedures(runs) {
     },
     {
       id: `t-${r.control.id}-test`,
-      label: `${r.control.id} · Test of design – ${r.results.length} attribute(s)`,
+      label: `${r.control.id} · Test of design – ${r.results.length} test procedure(s)`,
       detail: r.control.objective || r.control.description,
       subChecks: r.results.map((x) => ({
         text: `${x.attr.id} ${x.attr.label} – ${x.status}${x.annotations[0] ? ` (${x.annotations[0].ref} ${x.annotations[0].code}, ${x.annotations[0].location})` : ""}`,
